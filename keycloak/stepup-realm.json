@@ -1,0 +1,142 @@
+{
+ "realm": "stepup",
+ "enabled": true,
+ "sslRequired": "none",
+ "browserFlow": "browser-loa",
+ "authenticationFlows": [
+  {
+   "id": "f1000000-0000-0000-0000-000000000001",
+   "alias": "browser-loa",
+   "description": "Browser flow with LOA-2 step-up",
+   "providerId": "basic-flow",
+   "topLevel": true,
+   "builtIn": false,
+   "authenticationExecutions": [
+    {
+     "authenticator": "auth-cookie",
+     "requirement": "ALTERNATIVE",
+     "priority": 10,
+     "userSetupAllowed": false,
+     "autheticatorFlow": false
+    },
+    {
+     "authenticator": "auth-spnego",
+     "requirement": "DISABLED",
+     "priority": 20,
+     "userSetupAllowed": false,
+     "autheticatorFlow": false
+    },
+    {
+     "authenticator": "identity-provider-redirector",
+     "requirement": "ALTERNATIVE",
+     "priority": 30,
+     "userSetupAllowed": false,
+     "autheticatorFlow": false
+    },
+    {
+     "flowAlias": "browser-loa forms",
+     "requirement": "ALTERNATIVE",
+     "priority": 40,
+     "userSetupAllowed": false,
+     "autheticatorFlow": true
+    }
+   ]
+  },
+  {
+   "id": "f1000000-0000-0000-0000-000000000002",
+   "alias": "browser-loa forms",
+   "description": "Username/password and LOA-2 conditional 2FA",
+   "providerId": "basic-flow",
+   "topLevel": false,
+   "builtIn": false,
+   "authenticationExecutions": [
+    {
+     "authenticator": "auth-username-password-form",
+     "requirement": "REQUIRED",
+     "priority": 10,
+     "userSetupAllowed": false,
+     "autheticatorFlow": false
+    },
+    {
+     "flowAlias": "loa2-conditional",
+     "requirement": "CONDITIONAL",
+     "priority": 20,
+     "userSetupAllowed": false,
+     "autheticatorFlow": true
+    }
+   ]
+  },
+  {
+   "id": "f1000000-0000-0000-0000-000000000003",
+   "alias": "loa2-conditional",
+   "description": "Runs only when LOA level 2 is requested by the SP",
+   "providerId": "basic-flow",
+   "topLevel": false,
+   "builtIn": false,
+   "authenticationExecutions": [
+    {
+     "authenticator": "conditional-level-of-authentication",
+     "requirement": "REQUIRED",
+     "priority": 10,
+     "userSetupAllowed": false,
+     "autheticatorFlow": false,
+     "authenticatorConfig": "loa2-condition"
+    },
+    {
+     "authenticator": "auth-otp-form",
+     "requirement": "REQUIRED",
+     "priority": 20,
+     "userSetupAllowed": false,
+     "autheticatorFlow": false
+    }
+   ]
+  }
+ ],
+ "authenticatorConfig": [
+  {
+   "id": "c1000000-0000-0000-0000-000000000001",
+   "alias": "loa2-condition",
+   "config": {
+    "loa-condition-level": "2",
+    "loa-max-age": "3600"
+   }
+  }
+ ],
+ "users": [
+  {
+   "username": "alice",
+   "enabled": true,
+   "firstName": "Alice",
+   "credentials": [
+    {
+     "type": "password",
+     "value": "alice123",
+     "temporary": false
+    }
+   ],
+   "requiredActions": [
+    "CONFIGURE_TOTP"
+   ]
+  }
+ ],
+ "clients": [
+  {
+   "clientId": "http://localhost:8181",
+   "name": "saml-stepup SP",
+   "enabled": true,
+   "protocol": "saml",
+   "redirectUris": [
+    "http://localhost:8181/login/saml2/sso/myidp"
+   ],
+   "attributes": {
+    "saml.client.signature": "false",
+    "saml.server.signature": "true",
+    "saml.assertion.signature": "true",
+    "post.binding.response": "true",
+    "post.binding.authnRequest": "false",
+    "force.name.id.format": "true",
+    "name.id.format": "username"
+   }
+  }
+ ]
+}

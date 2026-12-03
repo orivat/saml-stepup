@@ -1,0 +1,37 @@
+server:
+  port: 8080
+
+spring:
+  security:
+    saml2:
+      relyingparty:
+        registration:
+          myidp:
+            entity-id: http://localhost:8181
+            assertion-consumer-service-location: http://localhost:8181/login/saml2/sso/myidp
+            assertingparty:
+              entity-id: http://localhost:8080/realms/stepup
+              singlesignon:
+                url: http://localhost:8080/realms/stepup/protocol/saml
+                sign-request: false
+              verification:
+                credentials:
+                  - certificate-location: classpath:idp-certificate.pem
+
+# Step-up configuration
+stepup:
+  # how long a step-up authentication stays valid (seconds)
+  max-age: 300
+  # required authentication context class for step-up (MFA).
+  # Common values:
+  #   urn:oasis:names:tc:SAML:2.0:ac:classes:TimeSyncToken
+  #   urn:oasis:names:tc:SAML:2.0:ac:classes:Smartcard
+  #   Keycloak LOA level 2: urn:keycloak:loa:2
+  context-class: urn:keycloak:loa:2
+  # context class requested for a plain login (Keycloak LOA level 1)
+  base-context-class: urn:keycloak:loa:1
+
+logging:
+  level:
+    org.springframework.security.saml2: DEBUG
+    org.opensaml: WARN
